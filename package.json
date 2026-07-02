@@ -3,9 +3,9 @@
   "main": "_worker.js",
   
   "scripts": {
-    "deploy": "wrangler deploy",
-    "build": "wrangler deploy --dry-run",
-    "dev": "wrangler dev --remote"
+    "deploy": "wrangler deploy _worker.js",
+    "build": "wrangler deploy _worker.js --dry-run",
+    "dev": "wrangler dev _worker.js --remote"
   },
   
   "author": "RSCoders",
