@@ -223,6 +223,11 @@ tr:last-child td{border-bottom:none}
     <a href="#qris" class="nav-a"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3m0 4h4m-4 0v-4m-3 4h-1m1-4v1"/></svg>Generate QRIS</a>
     <a href="#mutasi" class="nav-a"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>Cek Mutasi</a>
     <a href="#integration" class="nav-a"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"/></svg>Contoh Integrasi</a>
+    <div class="nav-grp-label">Admin API (Remote)</div>
+    <a href="#admin-create" class="nav-a"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>Create Key</a>
+    <a href="#admin-renew" class="nav-a"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2"/></svg>Renew Key</a>
+    <a href="#admin-ip" class="nav-a"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944"/></svg>Whitelist IP</a>
+    <a href="#admin-list" class="nav-a"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>List & Delete</a>
   </nav>
   <div style="padding:16px 20px;font-size:11px;color:var(--muted);border-top:1px solid var(--line);line-height:1.9">
     Version: <strong style="color:var(--dim)">v2.0.0</strong><br/>
@@ -296,8 +301,16 @@ tr:last-child td{border-bottom:none}
           <label class="field-label">X-API-Key Gateway</label>
           <input type="text" id="gatewayApiKey" class="field-input" placeholder="Masukkan API Key yang Anda beli dari bot (contoh: orkut_xxx)" oninput="refreshSnippets(); saveApiSession();"/>
         </div>
-        <div style="font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.5">
+        <div style="font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.5;margin-bottom:16px">
           * API Key ini diperlukan untuk melakukan otentikasi request ke endpoint <code>/api/qris/generate</code> dan <code>/api/orderkuota</code>.
+        </div>
+
+        <div class="field-wrap">
+          <label class="field-label">X-Admin-Secret Master Key</label>
+          <input type="password" id="adminSecretKey" class="field-input" placeholder="Masukkan Admin Secret Master Key (contoh: OrkutAdminSecretKey123!)" oninput="saveApiSession();"/>
+        </div>
+        <div style="font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.5">
+          * Admin Secret Master Key ini diperlukan untuk mengelola database API Key (Create, Renew, Set Whitelist IP, List, Delete).
         </div>
       </div>
     </section>
@@ -511,6 +524,148 @@ tr:last-child td{border-bottom:none}
           <button class="snippet-copy" id="integCopyBtn" onclick="copyInteg(this)">Salin</button>
         </div>
         <div class="integ-snippet-body" id="integSnippet"></div>
+      </div>
+    </section>
+
+    <section id="admin-create" class="section">
+      <div class="sec-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"/></svg>
+        Generate API Key Manual (Admin)
+      </div>
+      <div class="callout cl-info">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div>Mendaftarkan API Key baru dengan menetapkan target User ID Telegram, IP Address Whitelist, serta durasi hari aktif. Membutuhkan otentikasi header <code>X-Admin-Secret</code>.</div>
+      </div>
+
+      <div class="snippet-wrap">
+        <div class="snippet-label">API Endpoint: /api/admin/keys/create</div>
+        <div class="snippet-head">
+          <div class="snippet-tabs">
+            <button class="snippet-tab active">cURL</button>
+          </div>
+          <button class="snippet-copy" onclick="copyTextToClipboard(this, 'create')">Salin</button>
+        </div>
+        <div class="snippet-body" id="snippet-admin-create"></div>
+      </div>
+
+      <div class="try-card" style="margin-top:20px">
+        <div class="field-wrap">
+          <label class="field-label">User ID Telegram Target</label>
+          <input type="text" id="admCreateUserId" class="field-input" placeholder="Contoh: 6348824977" oninput="updateAdminSnippets()"/>
+        </div>
+        <div class="field-wrap">
+          <label class="field-label">IP Address Whitelist</label>
+          <input type="text" id="admCreateIp" class="field-input" placeholder="Contoh: * atau 103.150.190.20" oninput="updateAdminSnippets()"/>
+        </div>
+        <div class="field-wrap">
+          <label class="field-label">Durasi Masa Aktif (Hari)</label>
+          <input type="number" id="admCreateDays" class="field-input" value="30" placeholder="Contoh: 30" oninput="updateAdminSnippets()"/>
+        </div>
+        <button class="btn btn-primary" id="admCreateBtn" onclick="doAdminCreateKey()">Buat API Key</button>
+      </div>
+    </section>
+
+    <section id="admin-renew" class="section">
+      <div class="sec-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2"/></svg>
+        Perpanjang API Key (Admin)
+      </div>
+      <div class="callout cl-info">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div>Menambahkan durasi masa aktif pada API Key yang sudah ada. Membutuhkan otentikasi header <code>X-Admin-Secret</code>.</div>
+      </div>
+
+      <div class="snippet-wrap">
+        <div class="snippet-label">API Endpoint: /api/admin/keys/renew</div>
+        <div class="snippet-head">
+          <div class="snippet-tabs">
+            <button class="snippet-tab active">cURL</button>
+          </div>
+          <button class="snippet-copy" onclick="copyTextToClipboard(this, 'renew')">Salin</button>
+        </div>
+        <div class="snippet-body" id="snippet-admin-renew"></div>
+      </div>
+
+      <div class="try-card" style="margin-top:20px">
+        <div class="field-wrap">
+          <label class="field-label">API Key Target</label>
+          <input type="text" id="admRenewApiKey" class="field-input" placeholder="Contoh: orkut_xxx" oninput="updateAdminSnippets()"/>
+        </div>
+        <div class="field-wrap">
+          <label class="field-label">Tambahan Durasi (Hari)</label>
+          <input type="number" id="admRenewDays" class="field-input" value="30" placeholder="Contoh: 30" oninput="updateAdminSnippets()"/>
+        </div>
+        <button class="btn btn-primary" id="admRenewBtn" onclick="doAdminRenewKey()">Perpanjang API Key</button>
+      </div>
+    </section>
+
+    <section id="admin-ip" class="section">
+      <div class="sec-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944"/></svg>
+        Ubah Whitelist IP (Admin)
+      </div>
+      <div class="callout cl-info">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div>Mengubah alamat IP yang diperbolehkan untuk menggunakan API Key. Membutuhkan otentikasi header <code>X-Admin-Secret</code>.</div>
+      </div>
+
+      <div class="snippet-wrap">
+        <div class="snippet-label">API Endpoint: /api/admin/keys/update-ip</div>
+        <div class="snippet-head">
+          <div class="snippet-tabs">
+            <button class="snippet-tab active">cURL</button>
+          </div>
+          <button class="snippet-copy" onclick="copyTextToClipboard(this, 'ip')">Salin</button>
+        </div>
+        <div class="snippet-body" id="snippet-admin-ip"></div>
+      </div>
+
+      <div class="try-card" style="margin-top:20px">
+        <div class="field-wrap">
+          <label class="field-label">API Key Target</label>
+          <input type="text" id="admIpApiKey" class="field-input" placeholder="Contoh: orkut_xxx" oninput="updateAdminSnippets()"/>
+        </div>
+        <div class="field-wrap">
+          <label class="field-label">IP Address Baru</label>
+          <input type="text" id="admIpAddress" class="field-input" placeholder="Contoh: * atau 103.150.190.20" oninput="updateAdminSnippets()"/>
+        </div>
+        <button class="btn btn-primary" id="admIpBtn" onclick="doAdminUpdateIp()">Ubah Whitelist IP</button>
+      </div>
+    </section>
+
+    <section id="admin-list" class="section">
+      <div class="sec-title">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+        Daftar & Hapus API Key (Admin)
+      </div>
+      <div class="callout cl-info">
+        <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div>Melihat seluruh daftar API Key yang terdaftar secara live dari database, serta menghapusnya secara permanen. Membutuhkan otentikasi header <code>X-Admin-Secret</code>.</div>
+      </div>
+
+      <div class="try-card">
+        <div style="display:flex;gap:12px;margin-bottom:20px">
+          <button class="btn btn-primary" onclick="doAdminListKeys()" style="flex:1">🔄 Tarik Data Key dari Database</button>
+        </div>
+
+        <div class="tbl-wrap" style="border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)">
+          <table>
+            <thead>
+              <tr>
+                <th>API Key</th>
+                <th>User ID</th>
+                <th>IP Whitelist</th>
+                <th>Expires At</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="adminKeysTableBody">
+              <tr>
+                <td colspan="5" style="text-align:center;padding:36px;color:var(--muted)">Belum ada data ditarik. Isi Admin Secret Key di atas dan klik tombol Tarik Data.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -863,17 +1018,196 @@ async function doMutasi() {
 
 function saveApiSession() {
   const k = document.getElementById('gatewayApiKey').value.trim();
+  const s = document.getElementById('adminSecretKey').value.trim();
   localStorage.setItem('orkut_api_key', k);
+  localStorage.setItem('orkut_admin_secret', s);
 }
 function loadApiSession() {
   const k = localStorage.getItem('orkut_api_key') || '';
+  const s = localStorage.getItem('orkut_admin_secret') || '';
   document.getElementById('gatewayApiKey').value = k;
+  document.getElementById('adminSecretKey').value = s;
+}
+
+function updateAdminSnippets() {
+  const s = document.getElementById('adminSecretKey').value.trim() || 'YOUR_ADMIN_SECRET';
+  
+  // Create Key
+  const cId = document.getElementById('admCreateUserId').value.trim() || '6348824977';
+  const cIp = document.getElementById('admCreateIp').value.trim() || '*';
+  const cDays = document.getElementById('admCreateDays').value.trim() || '30';
+  document.getElementById('snippet-admin-create').textContent = `curl -X POST ${BASE}/api/admin/keys/create \\\n  -H "Content-Type: application/json" \\\n  -H "X-Admin-Secret: ${s}" \\\n  -d '${JSON.stringify({ userId: cId, ip: cIp, durationDays: Number(cDays) })}'`;
+
+  // Renew Key
+  const rKey = document.getElementById('admRenewApiKey').value.trim() || 'orkut_xxx';
+  const rDays = document.getElementById('admRenewDays').value.trim() || '30';
+  document.getElementById('snippet-admin-renew').textContent = `curl -X POST ${BASE}/api/admin/keys/renew \\\n  -H "Content-Type: application/json" \\\n  -H "X-Admin-Secret: ${s}" \\\n  -d '${JSON.stringify({ apiKey: rKey, durationDays: Number(rDays) })}'`;
+
+  // Update IP
+  const iKey = document.getElementById('admIpApiKey').value.trim() || 'orkut_xxx';
+  const iIp = document.getElementById('admIpAddress').value.trim() || '*';
+  document.getElementById('snippet-admin-ip').textContent = `curl -X POST ${BASE}/api/admin/keys/update-ip \\\n  -H "Content-Type: application/json" \\\n  -H "X-Admin-Secret: ${s}" \\\n  -d '${JSON.stringify({ apiKey: iKey, ip: iIp })}'`;
+}
+
+function copyTextToClipboard(btn, type) {
+  let text = '';
+  if (type === 'create') text = document.getElementById('snippet-admin-create').textContent;
+  if (type === 'renew') text = document.getElementById('snippet-admin-renew').textContent;
+  if (type === 'ip') text = document.getElementById('snippet-admin-ip').textContent;
+  if (!text) return;
+  const orig = btn.textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'Tersalin!';
+    setTimeout(() => btn.textContent = orig, 2000);
+  });
+}
+
+async function doAdminCreateKey() {
+  const secret = document.getElementById('adminSecretKey').value.trim();
+  const userId = document.getElementById('admCreateUserId').value.trim();
+  const ip = document.getElementById('admCreateIp').value.trim();
+  const days = document.getElementById('admCreateDays').value.trim();
+  const btn = document.getElementById('admCreateBtn');
+  if (!secret) return alert('Silakan isi Admin Secret Key terlebih dahulu di atas!');
+  if (!userId || !ip || !days) return alert('Silakan lengkapi semua form input target!');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Memproses...';
+  try {
+    const res = await fetch('/api/admin/keys/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret },
+      body: JSON.stringify({ userId, ip, durationDays: Number(days) })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`Sukses generate API Key!\n\nAPI Key: ${data.apiKey}\nExpires: ${new Date(data.keyInfo.expiresAt).toLocaleString()}`);
+      doAdminListKeys();
+    } else {
+      alert('Gagal: ' + (data.message || 'Error tidak diketahui'));
+    }
+  } catch (e) { alert('Kesalahan jaringan: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Buat API Key'; }
+}
+
+async function doAdminRenewKey() {
+  const secret = document.getElementById('adminSecretKey').value.trim();
+  const apiKey = document.getElementById('admRenewApiKey').value.trim();
+  const days = document.getElementById('admRenewDays').value.trim();
+  const btn = document.getElementById('admRenewBtn');
+  if (!secret) return alert('Silakan isi Admin Secret Key terlebih dahulu di atas!');
+  if (!apiKey || !days) return alert('Silakan lengkapi form target API Key dan Durasi!');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Memproses...';
+  try {
+    const res = await fetch('/api/admin/keys/renew', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret },
+      body: JSON.stringify({ apiKey, durationDays: Number(days) })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`Sukses memperpanjang API Key!\n\nExpires: ${new Date(data.keyInfo.expiresAt).toLocaleString()}`);
+      doAdminListKeys();
+    } else {
+      alert('Gagal: ' + (data.message || 'Error tidak diketahui'));
+    }
+  } catch (e) { alert('Kesalahan jaringan: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Perpanjang API Key'; }
+}
+
+async function doAdminUpdateIp() {
+  const secret = document.getElementById('adminSecretKey').value.trim();
+  const apiKey = document.getElementById('admIpApiKey').value.trim();
+  const ip = document.getElementById('admIpAddress').value.trim();
+  const btn = document.getElementById('admIpBtn');
+  if (!secret) return alert('Silakan isi Admin Secret Key terlebih dahulu di atas!');
+  if (!apiKey || !ip) return alert('Silakan lengkapi form target API Key dan IP Baru!');
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Memproses...';
+  try {
+    const res = await fetch('/api/admin/keys/update-ip', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret },
+      body: JSON.stringify({ apiKey, ip })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`Sukses mengubah IP Whitelist menjadi: ${ip}`);
+      doAdminListKeys();
+    } else {
+      alert('Gagal: ' + (data.message || 'Error tidak diketahui'));
+    }
+  } catch (e) { alert('Kesalahan jaringan: ' + e.message); }
+  finally { btn.disabled = false; btn.textContent = 'Ubah Whitelist IP'; }
+}
+
+async function doAdminListKeys() {
+  const secret = document.getElementById('adminSecretKey').value.trim();
+  const tbody = document.getElementById('adminKeysTableBody');
+  if (!secret) return alert('Silakan isi Admin Secret Key terlebih dahulu di atas!');
+
+  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:36px;color:var(--muted)"><span class="spinner" style="border-top-color:var(--primary)"></span> Sedang menarik data...</td></tr>';
+  try {
+    const res = await fetch('/api/admin/keys/list', {
+      method: 'GET',
+      headers: { 'X-Admin-Secret': secret }
+    });
+    const data = await res.json();
+    if (data.success) {
+      const keys = Object.entries(data.keys);
+      if (keys.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:36px;color:var(--muted)">Tidak ada API Key yang terdaftar di database.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = keys.map(([keyVal, info]) => {
+        const expStr = new Date(info.expiresAt).toLocaleString('id-ID');
+        const isExpired = info.expiresAt < Date.now();
+        const expStyle = isExpired ? 'color:var(--red);font-weight:700' : 'color:var(--green);font-weight:700';
+        return '<tr>' +
+          '<td style="font-family:var(--mono);font-size:12px;font-weight:600;color:var(--head)">' + keyVal + '</td>' +
+          '<td style="font-family:var(--mono);font-size:11.5px">' + info.userId + '</td>' +
+          '<td style="font-family:var(--mono);font-size:12px">' + (info.ip || '*') + '</td>' +
+          '<td style="font-size:12px;' + expStyle + '">' + expStr + (isExpired ? ' (Expired)' : ' (Aktif)') + '</td>' +
+          '<td><button class="btn btn-red" style="padding:6px 12px;font-size:11px;width:auto;border-radius:6px" onclick="doAdminDeleteKey(\'' + keyVal + '\')">Hapus</button></td>' +
+          '</tr>';
+      }).join('');
+    } else {
+      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:36px;color:var(--red)">Gagal menarik data: ' + (data.message || 'Secret Key salah') + '</td></tr>';
+    }
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:36px;color:var(--red)">Kesalahan jaringan: ' + e.message + '</td></tr>';
+  }
+}
+
+async function doAdminDeleteKey(apiKey) {
+  if (!confirm(`Apakah Anda yakin ingin menghapus API Key ${apiKey} secara permanen?`)) return;
+  const secret = document.getElementById('adminSecretKey').value.trim();
+  if (!secret) return alert('Silakan isi Admin Secret Key terlebih dahulu di atas!');
+
+  try {
+    const res = await fetch('/api/admin/keys/delete', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': secret },
+      body: JSON.stringify({ apiKey })
+    });
+    const data = await res.json();
+    if (data.success) {
+      alert(`API Key ${apiKey} berhasil dihapus!`);
+      doAdminListKeys();
+    } else {
+      alert('Gagal menghapus: ' + (data.message || 'Error tidak diketahui'));
+    }
+  } catch (e) { alert('Kesalahan jaringan: ' + e.message); }
 }
 
 (function init() {
   loadApiSession();
   if (loadSession()) applySession();
   refreshSnippets();
+  updateAdminSnippets();
   const el = document.getElementById('integSnippet');
   if (el) el.textContent = buildIntegScript();
 })();
